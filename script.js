@@ -48,7 +48,9 @@ function render(filter=''){
   else if(isBurmeseCurly) colorOptions='<select class="color-select"><option>Natural Black</option></select>';
   else if(isStraightBob) colorOptions='<select class="color-select">'+bobColors.map(color=>'<option>'+color+'</option>').join('')+'</select>';
   const lengthOptions=p[4] ? '<select><option>'+p[4]+'</option></select>' : '';
-  return `<article class="product"><img class="product-img" ${attrs} src="${(isPixie||isPixieCurls||isBodyWave||isWaterWave||isLooseDeepWaves||isCurlyBob||isBurmeseCurly)?imageList[0]:p[6]}" alt="${p[0]} wig" loading="eager" decoding="async">${hideLaceLabel?'':'<span class="badge">'+p[5]+'</span><small>'+p[5].toUpperCase()+'</small>'}<h3>${p[1]}</h3><div class="meta">${p[1]}<br>● ${p[3]}${p[4] ? ' · '+p[4] : ''}</div><div class="price">$ ${p[2]}</div>${colorOptions}${lengthOptions}<button class="add" onclick="addCart(${i},'${filter}')">ADD TO CART</button></article>`;
+  const imageLoading = i < 2 ? 'eager' : 'lazy';
+  const imagePriority = i < 2 ? 'high' : 'auto';
+  return `<article class="product"><img class="product-img" ${attrs} src="${(isPixie||isPixieCurls||isBodyWave||isWaterWave||isLooseDeepWaves||isCurlyBob||isBurmeseCurly)?imageList[0]:p[6]}" alt="${p[0]} wig" loading="${imageLoading}" fetchpriority="${imagePriority}" decoding="async">${hideLaceLabel?'':'<span class="badge">'+p[5]+'</span><small>'+p[5].toUpperCase()+'</small>'}<h3>${p[1]}</h3><div class="meta">${p[1]}<br>● ${p[3]}${p[4] ? ' · '+p[4] : ''}</div><div class="price">$ ${p[2]}</div>${colorOptions}${lengthOptions}<button class="add" onclick="addCart(${i},'${filter}')">ADD TO CART</button></article>`;
  }).join('');
  // Selecting a colour displays its matching image and pauses rotation for that card.
  document.querySelectorAll('.product').forEach(card=>{
@@ -69,6 +71,9 @@ function render(filter=''){
  window.pixieSlideshowTimer=setInterval(()=>{
   document.querySelectorAll('img[data-slides]').forEach(img=>{
    if(img.dataset.manualSelection==='true')return;
+   // Only rotate/preload slideshow images while their product card is near the viewport.
+   const rect=img.getBoundingClientRect();
+   if(rect.bottom < -window.innerHeight || rect.top > window.innerHeight * 2)return;
    const slides=img.dataset.slides.split('|');
    const next=(Number(img.dataset.slideIndex||0)+1)%slides.length;
    const preload=new Image();
